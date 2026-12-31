@@ -81,9 +81,16 @@ Public Class frmHistoriaClinicaEliminados
                     ParameterDirection.Input)).Value =
                     lvHistoriaClinicaEliminados.SelectedItems(0).Text
 
-            cn.Open()
-            coHistoriaClinicaRecuperar.ExecuteNonQuery()
-            cn.Close()
+            Try
+                cn.Open()
+                coHistoriaClinicaRecuperar.ExecuteNonQuery()
+            Catch ex As SqlException
+                MessageBox.Show("No se pudo recuperar el registro." & vbCrLf & ex.Message,
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            Finally
+                If cn.State <> ConnectionState.Closed Then cn.Close()
+            End Try
 
             CrearDataset()
             LlenarLista()

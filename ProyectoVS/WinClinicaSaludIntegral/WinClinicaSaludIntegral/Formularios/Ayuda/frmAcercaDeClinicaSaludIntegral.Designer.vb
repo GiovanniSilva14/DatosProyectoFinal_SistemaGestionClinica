@@ -210,7 +210,7 @@ Partial Class frmAcercaDeClinicaSaludIntegral
         Me.Label14.Name = "Label14"
         Me.Label14.Size = New System.Drawing.Size(151, 17)
         Me.Label14.TabIndex = 15
-        Me.Label14.Text = "BDClinicaSaludIntegral"
+        Me.Label14.Text = "BDClinica"
         '
         'Label15
         '

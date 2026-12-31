@@ -26,6 +26,8 @@ Public Class frmHistoriaClinica
     End Sub
 
     Private Sub MostrarRegistro()
+        If dsDatos.Tables("HistoriaClinica").Rows.Count = 0 Then Exit Sub
+
         txtHistoriaClinicaCodigo.Text = dsDatos.Tables("HistoriaClinica").Rows(vPosicion).Item("HistoriaClinicaCodigo").ToString
         txtPacientesCodigo.Text = dsDatos.Tables("HistoriaClinica").Rows(vPosicion).Item("PacientesCodigo").ToString
         dtpHistoriaClinicaFechaApertura.Text = dsDatos.Tables("HistoriaClinica").Rows(vPosicion).Item("HistoriaClinicaFechaApertura").ToString
@@ -185,9 +187,16 @@ Public Class frmHistoriaClinica
             Dim coHistoriaClinicaEliminar As New SqlCommand("Atenciones.spHistoriaClinicaEliminarRegistro", cn)
             coHistoriaClinicaEliminar.CommandType = CommandType.StoredProcedure
             coHistoriaClinicaEliminar.Parameters.Add(New SqlParameter("@HistoriaClinicaCodigo", SqlDbType.NChar, 7, ParameterDirection.Input)).Value = txtHistoriaClinicaCodigo.Text
-            cn.Open()
-            coHistoriaClinicaEliminar.ExecuteNonQuery()
-            cn.Close()
+            Try
+                cn.Open()
+                coHistoriaClinicaEliminar.ExecuteNonQuery()
+            Catch ex As SqlException
+                MessageBox.Show("No se pudo eliminar el registro." & vbCrLf & ex.Message,
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            Finally
+                If cn.State <> ConnectionState.Closed Then cn.Close()
+            End Try
             vPosicion = 0
             CreaDataSet()
             LlenarLista()

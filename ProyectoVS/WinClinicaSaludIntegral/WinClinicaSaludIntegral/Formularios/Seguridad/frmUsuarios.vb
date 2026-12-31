@@ -41,7 +41,7 @@ Public Class frmUsuarios
 
         txtUsuariosCodigo.Text = dsDatos.Tables("Usuarios").Rows(vPosicion).Item("UsuariosCodigo").ToString().Trim()
         txtUsuariosNombre.Text = dsDatos.Tables("Usuarios").Rows(vPosicion).Item("UsuariosNombre").ToString().Trim()
-        txtUsuariosClave.Text = dsDatos.Tables("Usuarios").Rows(vPosicion).Item("UsuariosClave").ToString().Trim()
+        txtUsuariosClave.Clear()
         txtUsuariosRol.Text = dsDatos.Tables("Usuarios").Rows(vPosicion).Item("UsuariosRol").ToString().Trim()
 
         If Not IsDBNull(dsDatos.Tables("Usuarios").Rows(vPosicion).Item("UsuariosUltimoAcceso")) Then
@@ -55,7 +55,6 @@ Public Class frmUsuarios
         For i As Integer = 0 To dsDatos.Tables("Usuarios").Rows.Count - 1
             lvUsuariosRegistrados.Items.Add(dsDatos.Tables("Usuarios").Rows(i).Item("UsuariosCodigo").ToString().Trim())
             lvUsuariosRegistrados.Items(i).SubItems.Add(dsDatos.Tables("Usuarios").Rows(i).Item("UsuariosNombre").ToString().Trim())
-            lvUsuariosRegistrados.Items(i).SubItems.Add(dsDatos.Tables("Usuarios").Rows(i).Item("UsuariosClave").ToString().Trim())
             lvUsuariosRegistrados.Items(i).SubItems.Add(dsDatos.Tables("Usuarios").Rows(i).Item("UsuariosRol").ToString().Trim())
 
             If IsDBNull(dsDatos.Tables("Usuarios").Rows(i).Item("UsuariosUltimoAcceso")) Then
@@ -144,15 +143,8 @@ Public Class frmUsuarios
                 Exit Sub
             End If
 
-            If String.IsNullOrWhiteSpace(txtUsuariosClave.Text) Then
-                MessageBox.Show("Falta la clave del usuario.", "Error",
-                                MessageBoxButtons.OK, MessageBoxIcon.Error)
-                txtUsuariosClave.Focus()
-                Exit Sub
-            End If
-
-            If txtUsuariosClave.Text.Trim().Length > 50 Then
-                MessageBox.Show("La clave no puede superar 50 caracteres según el procedimiento almacenado.", "Error",
+            If txtUsuariosClave.Text.Length < ServicioClaves.LongitudMinima Then
+                MessageBox.Show("La clave debe tener al menos " & ServicioClaves.LongitudMinima & " caracteres.", "Error",
                                 MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtUsuariosClave.Focus()
                 Exit Sub
@@ -177,8 +169,8 @@ Public Class frmUsuarios
                                            SqlDbType.NVarChar, 50,
                                            ParameterDirection.Input)).Value = txtUsuariosNombre.Text.Trim()
             coUsuarioNuevo.Parameters.Add(New SqlParameter("@UsuariosClave",
-                                           SqlDbType.NVarChar, 50,
-                                           ParameterDirection.Input)).Value = txtUsuariosClave.Text.Trim()
+                                           SqlDbType.NVarChar, 100,
+                                           ParameterDirection.Input)).Value = ServicioClaves.CrearHash(txtUsuariosClave.Text)
             coUsuarioNuevo.Parameters.Add(New SqlParameter("@UsuariosRol",
                                            SqlDbType.NVarChar, 30,
                                            ParameterDirection.Input)).Value = txtUsuariosRol.Text.Trim()
@@ -230,6 +222,7 @@ Public Class frmUsuarios
         If cmdEditar.Text.Trim() = "Editar" Then
             cmdEditar.Text = "Guardar"
             Controles(False, True, True, True, True, False)
+            Label5.Text = "Clave nueva (opcional)"
             Botones(False, True, False, True, False, False)
             txtUsuariosNombre.Focus()
 
@@ -242,9 +235,11 @@ Public Class frmUsuarios
                 Exit Sub
             End If
 
-            If String.IsNullOrWhiteSpace(txtUsuariosClave.Text) OrElse
-               txtUsuariosClave.Text.Trim().Length > 50 Then
-                MessageBox.Show("Ingrese una clave válida de hasta 50 caracteres.", "Error",
+            ' Vacía: se conserva la clave actual.
+            If txtUsuariosClave.Text.Length > 0 AndAlso
+               txtUsuariosClave.Text.Length < ServicioClaves.LongitudMinima Then
+                MessageBox.Show("La clave nueva debe tener al menos " & ServicioClaves.LongitudMinima & " caracteres." & vbCrLf &
+                                "Déjela vacía para conservar la actual.", "Error",
                                 MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtUsuariosClave.Focus()
                 Exit Sub
@@ -265,8 +260,10 @@ Public Class frmUsuarios
                                             ParameterDirection.Input)).Value = txtUsuariosCodigo.Text.Trim()
             coUsuarioEditar.Parameters.Add(New SqlParameter("@UsuariosNombre", SqlDbType.NVarChar, 50,
                                             ParameterDirection.Input)).Value = txtUsuariosNombre.Text.Trim()
-            coUsuarioEditar.Parameters.Add(New SqlParameter("@UsuariosClave", SqlDbType.NVarChar, 50,
-                                            ParameterDirection.Input)).Value = txtUsuariosClave.Text.Trim()
+            coUsuarioEditar.Parameters.Add(New SqlParameter("@UsuariosClave", SqlDbType.NVarChar, 100,
+                                            ParameterDirection.Input)).Value = 
+                                            If(txtUsuariosClave.Text.Length = 0, CObj(DBNull.Value),
+                                               ServicioClaves.CrearHash(txtUsuariosClave.Text))
             coUsuarioEditar.Parameters.Add(New SqlParameter("@UsuariosRol", SqlDbType.NVarChar, 30,
                                             ParameterDirection.Input)).Value = txtUsuariosRol.Text.Trim()
             coUsuarioEditar.Parameters.Add("@UsuariosUltimoAcceso",
@@ -299,6 +296,7 @@ Public Class frmUsuarios
 
             MostrarRegistro()
             cmdEditar.Text = "Editar"
+            Label5.Text = "Clave"
             Controles(False, False, False, False, False, True)
             Botones(True, True, True, False, True, True)
         End If
@@ -343,6 +341,7 @@ Public Class frmUsuarios
     Private Sub UsuariosCancelar(sender As Object, e As EventArgs) Handles cmdCancelar.Click
         cmdAgregar.Text = "Agregar"
         cmdEditar.Text = "Editar"
+        Label5.Text = "Clave"
         Controles(False, False, False, False, False, True)
         Botones(True, dsDatos.Tables("Usuarios").Rows.Count > 0,
                 dsDatos.Tables("Usuarios").Rows.Count > 0, False, True, True)

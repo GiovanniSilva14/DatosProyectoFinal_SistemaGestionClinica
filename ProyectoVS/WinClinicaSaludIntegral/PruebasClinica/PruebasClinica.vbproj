@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>PruebasClinica</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <OptionStrict>On</OptionStrict>
+  </PropertyGroup>
+
+  <!-- Se enlaza la lógica en lugar de referenciar el ejecutable WinForms. -->
+  <ItemGroup>
+    <Compile Include="..\WinClinicaSaludIntegral\Logica\*.vb" LinkBase="Logica" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+
+</Project>

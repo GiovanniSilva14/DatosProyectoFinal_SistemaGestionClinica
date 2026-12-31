@@ -35,7 +35,6 @@ Partial Class frmUsuarios
         Me.txtUsuariosCodigo = New System.Windows.Forms.TextBox()
         Me.UsuariosUltimoAcceso = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosRol = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
-        Me.UsuariosClave = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosNombre = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosCodigo = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.cmdCerrar = New System.Windows.Forms.Button()
@@ -166,11 +165,6 @@ Partial Class frmUsuarios
         Me.UsuariosRol.Text = "Rol"
         Me.UsuariosRol.Width = 148
         '
-        'UsuariosClave
-        '
-        Me.UsuariosClave.Text = "Clave"
-        Me.UsuariosClave.Width = 207
-        '
         'UsuariosNombre
         '
         Me.UsuariosNombre.Text = "Nombre"
@@ -246,10 +240,11 @@ Partial Class frmUsuarios
         Me.txtUsuariosClave.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtUsuariosClave.Location = New System.Drawing.Point(320, 154)
-        Me.txtUsuariosClave.MaxLength = 30
+        Me.txtUsuariosClave.MaxLength = 64
         Me.txtUsuariosClave.Name = "txtUsuariosClave"
         Me.txtUsuariosClave.Size = New System.Drawing.Size(442, 27)
         Me.txtUsuariosClave.TabIndex = 17
+        Me.txtUsuariosClave.UseSystemPasswordChar = True
         '
         'Label9
         '
@@ -307,7 +302,7 @@ Partial Class frmUsuarios
         Me.lvUsuariosRegistrados.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.lvUsuariosRegistrados.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.UsuariosCodigo, Me.UsuariosNombre, Me.UsuariosClave, Me.UsuariosRol, Me.UsuariosUltimoAcceso})
+        Me.lvUsuariosRegistrados.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.UsuariosCodigo, Me.UsuariosNombre, Me.UsuariosRol, Me.UsuariosUltimoAcceso})
         Me.lvUsuariosRegistrados.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.2!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lvUsuariosRegistrados.FullRowSelect = True
         Me.lvUsuariosRegistrados.GridLines = True
@@ -380,7 +375,6 @@ Partial Class frmUsuarios
     Friend WithEvents txtUsuariosCodigo As TextBox
     Friend WithEvents UsuariosUltimoAcceso As ColumnHeader
     Friend WithEvents UsuariosRol As ColumnHeader
-    Friend WithEvents UsuariosClave As ColumnHeader
     Friend WithEvents UsuariosNombre As ColumnHeader
     Friend WithEvents UsuariosCodigo As ColumnHeader
     Friend WithEvents cmdCerrar As Button

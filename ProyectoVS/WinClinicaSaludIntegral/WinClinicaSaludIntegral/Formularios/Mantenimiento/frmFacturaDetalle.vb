@@ -169,7 +169,7 @@ Public Class frmFacturaDetalle
                 Exit Sub
             End If
 
-            If Math.Round(importe, 2) <> Math.Round(cantidad * precio, 2) Then
+            If Not ReglasComprobantes.ImporteEsCorrecto(cantidad, precio, importe) Then
                 MessageBox.Show("El importe debe ser igual a la cantidad multiplicada por el precio.", "Error",
                                 MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtFacturaDetalleImporte.Focus()
@@ -293,7 +293,7 @@ Public Class frmFacturaDetalle
                 Exit Sub
             End If
 
-            If Math.Round(importe, 2) <> Math.Round(cantidad * precio, 2) Then
+            If Not ReglasComprobantes.ImporteEsCorrecto(cantidad, precio, importe) Then
                 MessageBox.Show("El importe debe ser igual a la cantidad multiplicada por el precio.", "Error",
                                 MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtFacturaDetalleImporte.Focus()

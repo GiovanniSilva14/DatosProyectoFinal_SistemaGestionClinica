@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -55,6 +55,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
@@ -338,6 +339,10 @@
     <Compile Include="Formularios\Servicios\frmMedicos.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Logica\Permisos.vb" />
+    <Compile Include="Logica\ReglasCitas.vb" />
+    <Compile Include="Logica\ReglasComprobantes.vb" />
+    <Compile Include="Logica\ServicioClaves.vb" />
     <Compile Include="ModuloSistema.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
@@ -455,9 +460,6 @@
     <EmbeddedResource Include="Formularios\Movimiento\frmRecetas.resx">
       <DependentUpon>frmRecetas.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Formularios\Principal\frmPrincipal.aa-ER.resx">
-      <DependentUpon>frmPrincipal.vb</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Formularios\Principal\frmPrincipal.resx">
       <DependentUpon>frmPrincipal.vb</DependentUpon>
     </EmbeddedResource>
@@ -516,7 +518,6 @@
   <ItemGroup>
     <Content Include="IconoAccesoDirecto.ico" />
     <Content Include="Imagenes\Fondos\FondoClinica.jpeg" />
-    <Content Include="Imagenes\Fondos\IconoAccesoDirecto.ico" />
     <Content Include="Imagenes\Fondos\LogoClinicaSaludIntegral.png" />
     <Content Include="Imagenes\Fondos\LogoInicioSesion.png" />
     <Content Include="Imagenes\Iconos\Iconos Botones\IconoAgregar.gif" />
@@ -527,13 +528,10 @@
     <Content Include="Imagenes\Iconos\Iconos Botones\IconoEliminar.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoAcerca de Laboratorio LuVi.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoBoletas.png" />
-    <Content Include="Imagenes\Iconos\Iconos32\IconoBuscar médico.gif" />
-    <Content Include="Imagenes\Iconos\Iconos32\IconoCambiarcontraseña.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoCategoríasdereceta.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoCerrar sesión.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoCitas.png" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoConsultorios.gif" />
-    <Content Include="Imagenes\Iconos\Iconos32\IconoConvenios con empresas.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoDetalledeboleta.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoDetalledefactura.gif" />
     <Content Include="Imagenes\Iconos\Iconos32\IconoDistribuidoras.gif" />
