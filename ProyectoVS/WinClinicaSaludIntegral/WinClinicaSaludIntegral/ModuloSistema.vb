@@ -1,6 +1,19 @@
 ﻿Module ModuloSistema
-    ' Cadena de conexión
-    Public cnClinica As String = "Data Source=Giovanni\SQL2025;Initial Catalog=BDClinica;Integrated Security=True"
+    ' Cadena de conexión: se define en App.config (connectionStrings, "BDClinica")
+    Public ReadOnly Property cnClinica As String
+        Get
+            Dim conexion = System.Configuration.ConfigurationManager.ConnectionStrings("BDClinica")
+            If conexion Is Nothing OrElse String.IsNullOrWhiteSpace(conexion.ConnectionString) Then
+                Throw New System.Configuration.ConfigurationErrorsException(
+                    "Falta la cadena de conexión ""BDClinica"" en el archivo de configuración.")
+            End If
+            Return conexion.ConnectionString
+        End Get
+    End Property
+
+    ' Rol del usuario que inició sesión
+    Public vUsuarioRol As String = ""
+
     ' Variable para recuperación de Pacientes 
     Public vPacienteRecuperado As Integer = 0
 

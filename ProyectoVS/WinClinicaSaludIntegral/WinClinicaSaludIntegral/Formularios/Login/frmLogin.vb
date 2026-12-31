@@ -1,7 +1,5 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
-Imports System.Security.Cryptography
-Imports System.Text
 
 Public Class frmLogin
 
@@ -48,60 +46,65 @@ Public Class frmLogin
             Exit Sub
         End If
 
-        Dim claveMD5 As String = fEncriptarDato(claveIngresada)
+        Try
+            Dim rol As String = Nothing
+            Me.UseWaitCursor = True
 
-        Using cn As New SqlConnection(cnClinica)
-            Using coIniciarSesion As New SqlCommand("Seguridad.spAutenticacionUsuarios", cn)
-                coIniciarSesion.CommandType = CommandType.StoredProcedure
+            If ValidarCredenciales(nombreUsuario, claveIngresada, rol) Then
+                intentosFallidos = 0
+                vUsuarioRol = rol
+                txtClave.Clear()
+                Me.DialogResult = DialogResult.OK
+                Me.Close()
+            Else
+                RegistrarIntentoIncorrecto()
+            End If
 
-                Dim paNombre As New SqlParameter()
-                paNombre.ParameterName = "@Nombre"
-                paNombre.Direction = ParameterDirection.Input
-                paNombre.SqlDbType = SqlDbType.NVarChar
-                paNombre.Size = 50
-                paNombre.Value = nombreUsuario
-                coIniciarSesion.Parameters.Add(paNombre)
-
-                Dim paClave As New SqlParameter()
-                paClave.ParameterName = "@Clave"
-                paClave.Direction = ParameterDirection.Input
-                paClave.SqlDbType = SqlDbType.NVarChar
-                paClave.Size = 100
-                paClave.Value = claveMD5
-                coIniciarSesion.Parameters.Add(paClave)
-
-                Dim paResultado As New SqlParameter()
-                paResultado.ParameterName = "@Resultado"
-                paResultado.Direction = ParameterDirection.ReturnValue
-                paResultado.SqlDbType = SqlDbType.Int
-                coIniciarSesion.Parameters.Add(paResultado)
-
-                Try
-                    cn.Open()
-                    coIniciarSesion.ExecuteNonQuery()
-
-                    Dim vResultado As Integer = Convert.ToInt32(
-                        coIniciarSesion.Parameters("@Resultado").Value)
-
-                    If vResultado = 1 Then
-                        intentosFallidos = 0
-                        txtClave.Clear()
-                        Me.DialogResult = DialogResult.OK
-                        Me.Close()
-                    Else
-                        RegistrarIntentoIncorrecto()
-                    End If
-
-                Catch ex As SqlException
-                    MessageBox.Show("No se pudo validar el usuario." & vbCrLf &
-                                    "Verifique la conexión con SQL Server." & vbCrLf & vbCrLf &
-                                    ex.Message,
-                                    "Error de conexión",
-                                    MessageBoxButtons.OK, MessageBoxIcon.Error)
-                End Try
-            End Using
-        End Using
+        Catch ex As SqlException
+            MessageBox.Show("No se pudo validar el usuario." & vbCrLf &
+                            "Verifique la conexión con SQL Server." & vbCrLf & vbCrLf &
+                            ex.Message,
+                            "Error de conexión",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As System.Configuration.ConfigurationErrorsException
+            MessageBox.Show(ex.Message, "Error de configuración",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Finally
+            Me.UseWaitCursor = False
+        End Try
     End Sub
+
+    ' El hash se compara en la aplicación: la clave escrita nunca se envía a la base de datos.
+    Private Function ValidarCredenciales(nombre As String, clave As String, ByRef rol As String) As Boolean
+        Using cn As New SqlConnection(cnClinica)
+            cn.Open()
+
+            Dim codigo As String
+            Dim hashGuardado As String
+
+            Using coCredencial As New SqlCommand("Seguridad.spUsuariosObtenerCredencial", cn)
+                coCredencial.CommandType = CommandType.StoredProcedure
+                coCredencial.Parameters.Add("@UsuariosNombre", SqlDbType.NVarChar, 50).Value = nombre
+
+                Using lector As SqlDataReader = coCredencial.ExecuteReader()
+                    If Not lector.Read() Then Return False
+                    codigo = lector("UsuariosCodigo").ToString()
+                    hashGuardado = lector("UsuariosClave").ToString()
+                    rol = lector("UsuariosRol").ToString().Trim()
+                End Using
+            End Using
+
+            If Not ServicioClaves.Verificar(clave, hashGuardado) Then Return False
+
+            Using coAcceso As New SqlCommand("Seguridad.spUsuariosRegistrarAcceso", cn)
+                coAcceso.CommandType = CommandType.StoredProcedure
+                coAcceso.Parameters.Add("@UsuariosCodigo", SqlDbType.NChar, 7).Value = codigo
+                coAcceso.ExecuteNonQuery()
+            End Using
+
+            Return True
+        End Using
+    End Function
 
     Private Sub RegistrarIntentoIncorrecto()
         intentosFallidos += 1
@@ -127,24 +130,6 @@ Public Class frmLogin
             txtClave.Focus()
         End If
     End Sub
-
-    Private Function fEncriptarDato(clave As String) As String
-        Using claveEncriptada As MD5 = MD5.Create()
-            Return ObtenerDatoEncriptado(claveEncriptada, clave)
-        End Using
-    End Function
-
-    Public Shared Function ObtenerDatoEncriptado(datoAEncriptar As MD5,
-                                                  ingreso As String) As String
-        Dim datos As Byte() = datoAEncriptar.ComputeHash(Encoding.UTF8.GetBytes(ingreso))
-        Dim resultado As New StringBuilder()
-
-        For i As Integer = 0 To datos.Length - 1
-            resultado.Append(datos(i).ToString("x2"))
-        Next
-
-        Return resultado.ToString()
-    End Function
 
     Private Sub Cancelar(sender As Object, e As EventArgs) Handles cmdCancelar.Click
         txtClave.Clear()

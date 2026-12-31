@@ -103,9 +103,16 @@ Public Class frmRecetasEliminados
                     ParameterDirection.Input)).Value =
                     lvRecetasEliminadas.SelectedItems(0).Text
 
-            cn.Open()
-            coRecetasRecuperar.ExecuteNonQuery()
-            cn.Close()
+            Try
+                cn.Open()
+                coRecetasRecuperar.ExecuteNonQuery()
+            Catch ex As SqlException
+                MessageBox.Show("No se pudo recuperar el registro." & vbCrLf & ex.Message,
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            Finally
+                If cn.State <> ConnectionState.Closed Then cn.Close()
+            End Try
 
             CrearDataset()
             LlenarLista()

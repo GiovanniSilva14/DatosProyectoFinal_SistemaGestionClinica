@@ -463,7 +463,7 @@ Partial Class frmRecetas
         Me.Margin = New System.Windows.Forms.Padding(3, 4, 3, 4)
         Me.MinimumSize = New System.Drawing.Size(1009, 638)
         Me.Name = "frmRecetas"
-        Me.Text = "frmRecetas"
+        Me.Text = "Recetas"
         Me.GroupBox1.ResumeLayout(False)
         Me.GroupBox1.PerformLayout()
         Me.ResumeLayout(False)

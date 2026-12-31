@@ -298,7 +298,7 @@ Public Class frmRecetas
 
             ' Consumir procedimiento para insertar
             Dim coRecetaNueva As New SqlCommand(
-                "Atenciones.spRecetasInsertarRegistro", cn)
+                "Atenciones.spRecetaInsertarRegistro", cn)
 
             coRecetaNueva.CommandType = CommandType.StoredProcedure
 
@@ -613,7 +613,7 @@ Public Class frmRecetas
             End If
 
             Dim coRecetaEditar As New SqlCommand(
-                "Atenciones.spRecetasEditarRegistro", cn)
+                "Atenciones.spRecetaEditarRegistro", cn)
 
             coRecetaEditar.CommandType = CommandType.StoredProcedure
 

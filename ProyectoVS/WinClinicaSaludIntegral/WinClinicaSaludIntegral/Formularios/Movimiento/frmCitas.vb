@@ -135,8 +135,9 @@ Public Class frmCitas
                 Exit Sub
             End If
 
-            If Len(Trim(txtCitasHora.Text)) = 0 Then
-                MessageBox.Show("Falta Hora", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dim hora As TimeSpan
+            If Not ReglasCitas.IntentarLeerHora(txtCitasHora.Text, hora) Then
+                MessageBox.Show("Ingrese una hora válida de 24 horas, por ejemplo 08:30", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtCitasHora.Focus()
                 Exit Sub
             End If
@@ -161,7 +162,7 @@ Public Class frmCitas
             coCitaNueva.Parameters.Add(New SqlParameter("@MedicosCodigo", SqlDbType.NChar, 7)).Value = txtMedicosCodigo.Text
             coCitaNueva.Parameters.Add(New SqlParameter("@ConsultoriosCodigo", SqlDbType.NChar, 7)).Value = txtConsultoriosCodigo.Text
             coCitaNueva.Parameters.Add(New SqlParameter("@CitasFecha", SqlDbType.Date)).Value = dtpCitasFecha.Value.Date
-            coCitaNueva.Parameters.Add(New SqlParameter("@CitasHora", SqlDbType.Time)).Value = TimeSpan.Parse(txtCitasHora.Text)
+            coCitaNueva.Parameters.Add(New SqlParameter("@CitasHora", SqlDbType.Time)).Value = hora
             coCitaNueva.Parameters.Add(New SqlParameter("@CitasMotivo", SqlDbType.NVarChar, 250)).Value = txtCitasMotivo.Text
             coCitaNueva.Parameters.Add(New SqlParameter("@CitasCondiciones", SqlDbType.NVarChar, 300)).Value = txtCitasCondiciones.Text
             coCitaNueva.Parameters.Add(New SqlParameter("@CitasEstado", SqlDbType.NChar, 1)).Value = "A"
@@ -174,6 +175,11 @@ Public Class frmCitas
                 cn.Open()
                 coCitaNueva.ExecuteNonQuery()
                 MessageBox.Show("Cita registrada", "Inserción de Cita", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Catch ex As SqlException When ex.Message.Contains("CitasMedicoFechaHoraUQ")
+                MessageBox.Show("El médico ya tiene una cita activa en esa fecha y hora.", "Horario ocupado",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtCitasHora.Focus()
+                Exit Sub
             Catch ex As Exception
                 MessageBox.Show("No se pudo insertar el registro")
                 MessageBox.Show(ex.Message)
@@ -221,8 +227,9 @@ Public Class frmCitas
                 Exit Sub
             End If
 
-            If Len(Trim(txtCitasHora.Text)) = 0 Then
-                MessageBox.Show("Falta Hora", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dim hora As TimeSpan
+            If Not ReglasCitas.IntentarLeerHora(txtCitasHora.Text, hora) Then
+                MessageBox.Show("Ingrese una hora válida de 24 horas, por ejemplo 08:30", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 txtCitasHora.Focus()
                 Exit Sub
             End If
@@ -247,7 +254,7 @@ Public Class frmCitas
             coCitaEditar.Parameters.Add(New SqlParameter("@MedicosCodigo", SqlDbType.NChar, 7)).Value = txtMedicosCodigo.Text
             coCitaEditar.Parameters.Add(New SqlParameter("@ConsultoriosCodigo", SqlDbType.NChar, 7)).Value = txtConsultoriosCodigo.Text
             coCitaEditar.Parameters.Add(New SqlParameter("@CitasFecha", SqlDbType.Date)).Value = dtpCitasFecha.Value.Date
-            coCitaEditar.Parameters.Add(New SqlParameter("@CitasHora", SqlDbType.Time)).Value = TimeSpan.Parse(txtCitasHora.Text)
+            coCitaEditar.Parameters.Add(New SqlParameter("@CitasHora", SqlDbType.Time)).Value = hora
             coCitaEditar.Parameters.Add(New SqlParameter("@CitasMotivo", SqlDbType.NVarChar, 250)).Value = txtCitasMotivo.Text
             coCitaEditar.Parameters.Add(New SqlParameter("@CitasCondiciones", SqlDbType.NVarChar, 300)).Value = txtCitasCondiciones.Text
 
@@ -259,6 +266,11 @@ Public Class frmCitas
                 cn.Open()
                 coCitaEditar.ExecuteNonQuery()
                 MessageBox.Show("Cita modificada", "Edición de Cita", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Catch ex As SqlException When ex.Message.Contains("CitasMedicoFechaHoraUQ")
+                MessageBox.Show("El médico ya tiene una cita activa en esa fecha y hora.", "Horario ocupado",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtCitasHora.Focus()
+                Exit Sub
             Catch ex As Exception
                 MessageBox.Show("No se pudo modificar el registro")
                 MessageBox.Show(ex.Message)

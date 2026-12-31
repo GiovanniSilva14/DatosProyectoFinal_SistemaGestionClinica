@@ -104,6 +104,13 @@ Public Class frmCitasEliminados
                 vCitaRecuperada = 1
                 cmdRecuperar.Enabled = False
 
+            Catch ex As SqlException When ex.Message.Contains("CitasMedicoFechaHoraUQ")
+                MessageBox.Show(
+                    "No se puede recuperar: el médico ya tiene otra cita activa en esa fecha y hora.",
+                    "Horario ocupado",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning)
+
             Catch ex As Exception
                 MessageBox.Show(
                     "No se pudo recuperar la cita",

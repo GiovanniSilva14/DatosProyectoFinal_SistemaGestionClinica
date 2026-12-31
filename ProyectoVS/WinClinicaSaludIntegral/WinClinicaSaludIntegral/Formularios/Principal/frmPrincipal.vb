@@ -10,11 +10,23 @@
         Dim resultado As DialogResult = fLogin.ShowDialog()
 
         If resultado = DialogResult.OK Then
+            AplicarPermisos()
             Me.Show()
         Else
             Application.Exit()
         End If
 
+    End Sub
+
+    ' Solo el rol Administrador gestiona las cuentas de usuario.
+    Private Sub AplicarPermisos()
+        Dim administraUsuarios As Boolean = PuedeAdministrarUsuarios(vUsuarioRol)
+
+        mnuUsuarios.Visible = administraUsuarios
+        mnuUsuariosEmpleados.Visible = administraUsuarios
+        mnuUsuariosMedicos.Visible = administraUsuarios
+        ToolStripSeparator5.Visible = administraUsuarios
+        btnUsuarios.Visible = administraUsuarios
     End Sub
 #End Region
 

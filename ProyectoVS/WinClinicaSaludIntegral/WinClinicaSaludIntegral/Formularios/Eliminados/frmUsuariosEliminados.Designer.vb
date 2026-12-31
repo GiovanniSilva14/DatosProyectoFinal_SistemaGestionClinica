@@ -29,7 +29,6 @@ Partial Class frmUsuariosEliminados
         Me.lvUsuariosEliminados = New System.Windows.Forms.ListView()
         Me.UsuariosCodigo = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosNombre = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
-        Me.UsuariosClave = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosRol = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.UsuariosUltimoAcceso = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.SuspendLayout()
@@ -73,7 +72,7 @@ Partial Class frmUsuariosEliminados
         Me.lvUsuariosEliminados.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.lvUsuariosEliminados.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.UsuariosCodigo, Me.UsuariosNombre, Me.UsuariosClave, Me.UsuariosRol, Me.UsuariosUltimoAcceso})
+        Me.lvUsuariosEliminados.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.UsuariosCodigo, Me.UsuariosNombre, Me.UsuariosRol, Me.UsuariosUltimoAcceso})
         Me.lvUsuariosEliminados.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.2!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lvUsuariosEliminados.FullRowSelect = True
         Me.lvUsuariosEliminados.GridLines = True
@@ -95,11 +94,6 @@ Partial Class frmUsuariosEliminados
         '
         Me.UsuariosNombre.Text = "Nombre"
         Me.UsuariosNombre.Width = 187
-        '
-        'UsuariosClave
-        '
-        Me.UsuariosClave.Text = "Clave"
-        Me.UsuariosClave.Width = 207
         '
         'UsuariosRol
         '
@@ -133,7 +127,6 @@ Partial Class frmUsuariosEliminados
     Friend WithEvents lvUsuariosEliminados As ListView
     Friend WithEvents UsuariosCodigo As ColumnHeader
     Friend WithEvents UsuariosNombre As ColumnHeader
-    Friend WithEvents UsuariosClave As ColumnHeader
     Friend WithEvents UsuariosRol As ColumnHeader
     Friend WithEvents UsuariosUltimoAcceso As ColumnHeader
 End Class

@@ -26,7 +26,6 @@ Public Class frmUsuariosEliminados
         For i As Integer = 0 To dsDatos.Tables("Eliminados").Rows.Count - 1
             lvUsuariosEliminados.Items.Add(dsDatos.Tables("Eliminados").Rows(i).Item("UsuariosCodigo").ToString().Trim())
             lvUsuariosEliminados.Items(i).SubItems.Add(dsDatos.Tables("Eliminados").Rows(i).Item("UsuariosNombre").ToString().Trim())
-            lvUsuariosEliminados.Items(i).SubItems.Add(dsDatos.Tables("Eliminados").Rows(i).Item("UsuariosClave").ToString().Trim())
             lvUsuariosEliminados.Items(i).SubItems.Add(dsDatos.Tables("Eliminados").Rows(i).Item("UsuariosRol").ToString().Trim())
             If IsDBNull(dsDatos.Tables("Eliminados").Rows(i).Item("UsuariosUltimoAcceso")) Then
                 lvUsuariosEliminados.Items(i).SubItems.Add("")

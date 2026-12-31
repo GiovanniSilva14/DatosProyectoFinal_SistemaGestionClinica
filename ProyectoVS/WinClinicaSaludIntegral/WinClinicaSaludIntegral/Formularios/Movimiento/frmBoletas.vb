@@ -169,7 +169,7 @@ Public Class frmBoletas
             Return False
         End If
 
-        If Math.Round(total, 2) <> Math.Round(subtotal + igv, 2) Then
+        If Not ReglasComprobantes.TotalEsCorrecto(subtotal, igv, total) Then
             MessageBox.Show("El total debe ser igual al subtotal más el IGV.",
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             txtBoletaTotal.Focus()

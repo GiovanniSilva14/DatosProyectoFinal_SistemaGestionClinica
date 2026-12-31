@@ -50,9 +50,16 @@ Public Class frmPacientesElminados
             '@PacientesCodigo nchar(7),
             coPacientesRecuperar.Parameters.Add(New SqlParameter("@PacientesCodigo", SqlDbType.NChar, 7, ParameterDirection.Input)).Value = lvPacientesEliminados.SelectedItems(0).Text
 
-            cn.Open()
-            coPacientesRecuperar.ExecuteNonQuery()
-            cn.Close()
+            Try
+                cn.Open()
+                coPacientesRecuperar.ExecuteNonQuery()
+            Catch ex As SqlException
+                MessageBox.Show("No se pudo recuperar el registro." & vbCrLf & ex.Message,
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            Finally
+                If cn.State <> ConnectionState.Closed Then cn.Close()
+            End Try
 
             CrearDataset()
             LlenarLista()
