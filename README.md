@@ -8,6 +8,8 @@ Aplicación de escritorio para registrar pacientes, citas, historias clínicas, 
 
 ![Pantalla principal](docs/capturas/principal.png)
 
+**[Instalación](#instalación)** · **[Documentación técnica y proceso](docs/DOCUMENTACION.md)** · **[Pruebas](#pruebas)** · **[Limitaciones](#limitaciones-conocidas)**
+
 ## El problema
 
 Cuando una clínica guarda pacientes, citas, recetas y pagos en registros separados, es difícil encontrar la información y mantenerla coherente. El sistema la reúne en una sola base de datos relacional y conserva un historial de cambios.
@@ -56,6 +58,7 @@ ProyectoVS/WinClinicaSaludIntegral/
 └── PruebasClinica/            Pruebas automáticas (MSTest)
 ScriptDBClinica/               Script completo de la base de datos
 Informe/                       Informe académico original
+docs/                          Documentación técnica y capturas
 ```
 
 ### Diagrama entidad-relación
@@ -135,20 +138,91 @@ erDiagram
 
 ## Instalación
 
-**Requisitos:** Windows, Visual Studio con la carga de trabajo «Desarrollo de escritorio de .NET», el paquete de compatibilidad de .NET Framework 4.7.2 y SQL Server 2016 SP1 o posterior. También sirve LocalDB.
+Funciona solo en Windows. Elige el caso que corresponda:
 
-1. Clona el repositorio en una ruta corta, por ejemplo `C:\repos`. Algunos nombres de archivo son largos y Windows puede rechazarlos en carpetas muy profundas.
-2. Crea la base de datos. Abre el archivo de `ScriptDBClinica` en SQL Server Management Studio y ejecútalo completo, o usa PowerShell desde la raíz del repositorio:
+- **[A. Con Visual Studio](#a-con-visual-studio):** para ver, ejecutar o modificar el código.
+- **[B. Sin Visual Studio](#b-en-una-pc-sin-visual-studio):** para usar el programa ya compilado en otra PC.
 
-   ```powershell
-   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -f 65001 -i (Get-Item ScriptDBClinica\*.sql).FullName
-   ```
+### A. Con Visual Studio
 
-   Al terminar debe aparecer «instalada correctamente». Si `BDClinica` ya existe, el script se detiene sin modificarla.
-3. Si no usas LocalDB, cambia `Data Source` en [App.config](ProyectoVS/WinClinicaSaludIntegral/WinClinicaSaludIntegral/App.config). El archivo incluye ejemplos para SQL Server Express y para otro equipo.
-4. Abre `ProyectoVS/WinClinicaSaludIntegral/WinClinicaSaludIntegral.slnx` y ejecuta el proyecto `WinClinicaSaludIntegral`. Si tu versión de Visual Studio no admite `.slnx`, abre directamente el `.vbproj`.
+**1. Instala los requisitos**
 
-> Las bases creadas con la versión anterior no son compatibles, porque usaban otro formato de claves. Hay que volver a crearlas con el script.
+- Visual Studio 2022 actualizado o posterior, con la carga de trabajo **Desarrollo de escritorio de .NET**.
+- En la pestaña **Componentes individuales** del instalador, marca **Paquete de compatibilidad de .NET Framework 4.7.2** y **SQL Server Express LocalDB**.
+- Si ya tienes SQL Server 2016 SP1 o posterior, puedes usarlo en lugar de LocalDB.
+- Para crear la base necesitas [SQL Server Management Studio](https://learn.microsoft.com/es-es/ssms/install/install) (SSMS) o la herramienta `sqlcmd`.
+
+**2. Descarga el proyecto** en una ruta corta. Algunos nombres de archivo son largos y Windows puede rechazarlos en carpetas muy profundas.
+
+```powershell
+git clone https://github.com/GiovanniSilva14/DatosProyectoFinal_SistemaGestionClinica.git C:\clinica
+```
+
+**3. Crea la base de datos** con una de estas opciones:
+
+- **SSMS:** conéctate a `(localdb)\MSSQLLocalDB` o a tu servidor, abre el archivo `.sql` de la carpeta `ScriptDBClinica` y pulsa **Ejecutar**.
+- **PowerShell:** cambia el valor de `-S` si no usas LocalDB.
+
+  ```powershell
+  sqlcmd -S "(localdb)\MSSQLLocalDB" -E -C -f 65001 -i (Get-Item C:\clinica\ScriptDBClinica\*.sql).FullName
+  ```
+
+Al terminar debe aparecer «instalada correctamente». Si `BDClinica` ya existe, el script avisa y no la modifica.
+
+**4. Configura la conexión.** Con LocalDB no hay que cambiar nada. En otro caso, edita solo `Data Source` en [App.config](ProyectoVS/WinClinicaSaludIntegral/WinClinicaSaludIntegral/App.config):
+
+| Dónde está SQL Server | `Data Source` |
+|---|---|
+| LocalDB | `(localdb)\MSSQLLocalDB` |
+| SQL Server Express en esta PC | `.\SQLEXPRESS` |
+| Instancia predeterminada en esta PC | `.` |
+| Otra PC de la red | `NOMBRE-PC\INSTANCIA` |
+
+**5. Ejecuta el programa.** Abre `C:\clinica\ProyectoVS\WinClinicaSaludIntegral\WinClinicaSaludIntegral.slnx`. En el Explorador de soluciones, haz clic derecho en `WinClinicaSaludIntegral`, elige **Establecer como proyecto de inicio** y pulsa <kbd>F5</kbd>. Si tu Visual Studio no abre `.slnx`, abre el archivo `WinClinicaSaludIntegral.vbproj`.
+
+**6. Comprueba la instalación.** Ingresa con el usuario `admin` de la [tabla de abajo](#usuarios-de-demostración) y abre **Pacientes**. Debe aparecer una lista con datos.
+
+### B. En una PC sin Visual Studio
+
+1. En la PC de desarrollo, selecciona **Release** y compila la solución.
+2. Copia a la otra PC toda la carpeta `ProyectoVS\WinClinicaSaludIntegral\WinClinicaSaludIntegral\bin\Release`.
+3. La otra PC necesita .NET Framework 4.7.2 o posterior. Windows 11 ya lo incluye.
+4. Instala SQL Server Express o LocalDB en esa PC y crea la base como en el paso A.3. También puedes conectarla a un SQL Server de la red.
+5. Edita `Data Source` en `WinClinicaSaludIntegral.exe.config`, que está junto al programa.
+6. Abre `WinClinicaSaludIntegral.exe`.
+
+<details>
+<summary><strong>Usar un SQL Server compartido en la red</strong></summary>
+
+En el servidor, habilita TCP/IP en SQL Server Configuration Manager, permite la conexión en el firewall e inicia SQL Server Browser si usas una instancia con nombre.
+
+La aplicación usa la cuenta de Windows (`Integrated Security=True`). Esa cuenta necesita acceso a la base. Cambia `DOMINIO\usuario` y ejecuta en el servidor:
+
+```sql
+create login [DOMINIO\usuario] from windows;
+use BDClinica;
+create user [DOMINIO\usuario] for login [DOMINIO\usuario];
+grant execute on schema::Atenciones to [DOMINIO\usuario];
+grant execute on schema::Seguridad to [DOMINIO\usuario];
+```
+
+Si las PC no comparten un dominio, crea un usuario de SQL Server con los mismos permisos. Luego reemplaza `Integrated Security=True` por `User ID=...;Password=...` en la configuración de esa PC. No subas ese archivo a GitHub.
+
+</details>
+
+### Problemas frecuentes
+
+| Mensaje o síntoma | Solución |
+|---|---|
+| No se pudo validar el usuario o no se encuentra el servidor | Revisa `Data Source` y que SQL Server esté iniciado |
+| No se puede abrir la base `BDClinica` | Ejecuta el script en el mismo servidor que indica `Data Source` |
+| `BDClinica ya existe` | La base ya está creada. Para reinstalarla, haz una copia si la necesitas, elimínala y repite el script |
+| El usuario de demostración no funciona | La base puede ser de una versión anterior, que usaba otro formato de claves. Hay que crearla de nuevo |
+| `sqlcmd` no se reconoce | Usa SSMS o instala [sqlcmd](https://learn.microsoft.com/es-es/sql/tools/sqlcmd/sqlcmd-utility) |
+| Faltan los ensamblados de referencia de .NET Framework 4.7.2 | Instala el paquete de compatibilidad indicado en el paso A.1 |
+| `Filename too long` al clonar | Usa una ruta corta, como `C:\clinica` |
+
+La instalación se comprobó desde un clon limpio en Windows 11 con SQL Server 2025 LocalDB. El uso en red y otras versiones de SQL Server no se han probado.
 
 ### Usuarios de demostración
 
@@ -157,9 +231,11 @@ erDiagram
 | `admin` | `Admin@123` | Todas las pantallas |
 | `recepcion1` | `Rec@123` | Todas, excepto la gestión de usuarios |
 
-Son credenciales públicas de prueba. No las uses en una instalación real.
+Son credenciales públicas de prueba. Si vas a usar el sistema con datos propios, cámbialas en **Seguridad > Usuarios** y elimina las cuentas que no necesites.
 
 ## Pruebas
+
+Se ejecutan desde el Explorador de pruebas de Visual Studio o desde la raíz del repositorio. La primera vez se necesita Internet para descargar los paquetes:
 
 ```powershell
 dotnet test ProyectoVS/WinClinicaSaludIntegral/PruebasClinica/PruebasClinica.vbproj
