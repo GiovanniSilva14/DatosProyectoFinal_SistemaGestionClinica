@@ -4,7 +4,7 @@ Aplicación de escritorio para registrar pacientes, citas, historias clínicas, 
 
 **VB.NET · Windows Forms · .NET Framework 4.7.2 · SQL Server · ADO.NET**
 
-> Proyecto académico grupal de 5.º ciclo de Ingeniería de Sistemas (2026). Después lo revisé para corregir errores y mejorar la seguridad, sin cambiar la tecnología original. Todos los pacientes, médicos y empleados son datos ficticios.
+> Proyecto académico grupal de 5.º ciclo de Ingeniería de Sistemas (2026), desarrollado principalmente por mí. Después lo revisé para corregir errores y mejorar la seguridad, sin cambiar la tecnología original. Todos los pacientes, médicos y empleados son datos ficticios.
 
 ![Pantalla principal](docs/capturas/principal.png)
 

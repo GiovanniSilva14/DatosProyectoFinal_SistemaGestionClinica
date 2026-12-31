@@ -6,7 +6,7 @@ Este documento explica cómo se planteó, diseñó, construyó y revisó el Sist
 
 ## 1. Contexto y objetivo
 
-El proyecto nació como trabajo académico grupal de 5.º ciclo de Ingeniería de Sistemas, en 2026. El caso de estudio es una clínica ficticia, «Clínica Salud Integral S.A.C.».
+El proyecto nació como trabajo académico grupal de 5.º ciclo de Ingeniería de Sistemas, en 2026, y fue desarrollado principalmente por mí. El caso de estudio es una clínica ficticia, «Clínica Salud Integral S.A.C.».
 
 El [informe](../Informe/DatosProyectoFinal_SistemaGestionClinica.docx) parte de esta pregunta: ¿cómo puede el diseño de una base de datos ayudar a gestionar la información y mejorar la atención en una clínica? Por eso la base de datos es la parte central, y la aplicación de escritorio permite operarla.
 
